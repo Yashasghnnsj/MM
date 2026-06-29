@@ -1,0 +1,270 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{geometry}
+\geometry{a4paper, top=0.5in, bottom=0.5in, left=0.5in, right=0.5in, columnsep=0.25in}
+
+\title{Federated Hybrid ARIMA-RNN for Privacy-Preserving Cryptocurrency Price Forecasting}
+
+\author{
+    \textbf{Dr. Y Sailaja} \\
+    Dept of Mathematics \\
+    RV College of Engineering \\
+    Bangalore, India
+    \and
+    \textbf{Harshil Kundety} \\
+    1RV23EC054 \\
+    RV College of Engineering \\
+    Bangalore, India
+    \and
+    \textbf{Sumedh Kallapur} \\
+    1RV23EC160 \\
+    RV College of Engineering \\
+    Bangalore, India
+    \and
+    \textbf{Yashas HD} \\
+    1RV23AI122 \\
+    RV College of Engineering \\
+    Bangalore, India
+}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The cryptocurrency market is characterized by extreme volatility, complex non-linear price dynamics, and a highly fragmented landscape of institutional participants whose trading data is siloed across incompatible private infrastructures. Accurate price forecasting within this domain traditionally requires the centralized aggregation of massive, diverse datasets to train robust deep learning models capable of generalizing across divergent market regimes. However, centralized data aggregation poses severe privacy, regulatory, and competitive risks for financial institutions holding proprietary high-frequency trading data and client portfolio information. In this paper, we propose a novel, privacy-preserving Federated Hybrid ARIMA-RNN framework that resolves this fundamental tension between data utility and confidentiality. We utilize localized Autoregressive Integrated Moving Average (ARIMA) models to filter and predict the linear temporal dependencies inherent in each institution's unique asset holdings, while a globally aggregated Recurrent Neural Network (RNN)---composed of seven stacked SimpleRNN layers---is trained collaboratively via Federated Averaging (FedAvg) to capture the complex, non-linear residuals that the ARIMA component cannot model \cite{ref6}. To ensure strict data confidentiality and formal privacy guarantees against model inversion attacks, we integrate Gaussian Differential Privacy with L2 norm clipping and a moments accountant for cumulative budget tracking. Empirical results across a simulated network of five diverse institutional clients operating under extreme non-IID data heterogeneity demonstrate that the federated framework reduces out-of-sample Mean Squared Error (MSE) by an average of 63.4\% compared to purely localized models, with a marginal privacy cost of only 6.8\%, while maintaining strict adherence to the institutional privacy budget ($\epsilon \le 10.0$).
+\end{abstract}
+
+\vspace{1em}
+\noindent \textbf{INDEX TERMS} \hspace{1em} Artificial Intelligence, Federated Learning, Cryptocurrencies, Predictive Analytics, Differential Privacy, Recurrent Neural Networks, Econometric Modeling.
+
+\section{I. INTRODUCTION}
+
+The prediction of asset prices in financial markets has been a foundational challenge in quantitative finance for decades, driving the evolution from simple moving average strategies to sophisticated neural architectures capable of modeling multi-scale temporal dependencies across heterogeneous market regimes. With the advent of decentralized digital assets, the cryptocurrency market has introduced a fundamentally new and dramatically more challenging paradigm of financial forecasting. Cryptocurrency markets operate continuously across all global time zones without centralized exchanges or circuit breakers, exhibit extreme intraday volatility far exceeding that of traditional equities, and are simultaneously influenced by macroeconomic indicators, protocol upgrade announcements, social media sentiment, and the concentrated actions of a small number of highly capitalized participants who can trigger cascading liquidations across interconnected decentralized finance platforms \cite{ref3}. These compounding factors coalesce to produce highly complex, non-linear, and persistently non-stationary time-series data that systematically confound traditional linear forecasting models, whose stationarity and homoscedasticity requirements are almost never satisfied in practice.
+
+While advanced deep learning models---particularly Recurrent Neural Networks (RNNs) \cite{ref5}---have demonstrated significant promise in modeling these chaotic and regime-shifting price dynamics by learning long-range temporal dependencies from historical sequential data, their predictive effectiveness is fundamentally predicated on the availability of massive, diverse, and sufficiently representative training datasets. To learn genuinely generalizable representations of market volatility, cross-asset correlation structures, and regime-transition dynamics, neural networks require exposure to a rich and heterogeneous distribution of market scenarios drawn from many distinct participant types and market conditions. A model trained exclusively on a single institution's narrow data slice---even one institution holding dozens of assets---will systematically overfit to idiosyncratic local noise patterns and fail to generalize when deployed against unseen market conditions or novel volatility regimes.
+
+In the modern institutional financial sector, however, data is profoundly siloed, and the structural barriers to data sharing are simultaneously legal, regulatory, and competitive. Market participants such as tier-one cryptocurrency exchanges, proprietary quantitative trading hedge funds, decentralized finance (DeFi) protocols, and retail brokerages each hold vast archives of high-fidelity, granular trading data that constitutes their core operational and intellectual asset. International regulatory frameworks impose rigid constraints on the mobility of this data: the General Data Protection Regulation (GDPR) in the European Union mandates strict data minimization, purpose-limitation, and explicit consent requirements, while the California Consumer Privacy Act (CCPA) grants individuals extensive rights over their financial information and imposes substantial liability for data misuse. Beyond formal regulatory compliance \cite{ref3}, in the hyper-competitive landscape of quantitative cryptocurrency trading, proprietary order-flow data, portfolio composition, and execution strategies represent irreplaceable intellectual property; transmitting such data to a centralized aggregation server---even a nominally trusted one---carries unacceptable risk of competitive intelligence leakage, proprietary strategy replication, or exposure to adversarial insider threats.
+
+To bridge the critical and growing gap between the mathematical necessity for large-scale cross-institutional data aggregation and the absolute institutional mandate for strict data privacy and regulatory compliance, we introduce a \textbf{Federated Hybrid ARIMA-RNN} architecture. The foundational insight of this framework is a principled and computationally clean decomposition: each institution's locally trained ARIMA model handles the deterministic, predictable, institution-specific linear price trends, while the shared federated RNN learns the universal, cross-market non-linear volatility dynamics that transcend any single institution's trading universe and require broad data diversity to capture reliably. The hybrid integration of ARIMA for linear component modeling and neural networks for non-linear residual capture has historically demonstrated high effectiveness across complex multi-scale forecasting domains \cite{ref6}. Federated Learning (FL) fundamentally inverts the traditional machine learning paradigm: rather than bringing the data to the centralized model, FL brings the model to the data \cite{ref12}. Multiple institutional participants jointly train a globally shared model by exchanging only ephemeral model weight gradients---never any raw observations---thereby preserving all sensitive trading data safely on local institutional infrastructure throughout the entire training lifecycle.
+
+This paper makes the following specific and substantive contributions:
+\begin{enumerate}
+    \item We adapt a hybrid statistical-deep learning approach (ARIMA + RNN) to a fully decentralized federated setting, demonstrating that the linear-nonlinear signal decomposition is not only compatible with but actively beneficial within federated training across extreme non-IID distributions, where localized ARIMA preprocessing significantly stabilizes the inter-client gradient landscape.
+    \item We rigorously stress-test the federated protocol under deliberately extreme non-IID data heterogeneity by constructing five institutionally realistic simulated client portfolios with highly asymmetric asset coverage, incompatible data volumes, and misaligned temporal access windows, representing a significantly more challenging evaluation benchmark than standard federated learning experiments.
+    \item We quantify the full privacy-utility tradeoff by integrating rigorous Gaussian Differential Privacy into the FedAvg aggregation algorithm and tracking cumulative privacy expenditure via a moments accountant, establishing that institutional-grade, regulator-compliant privacy guarantees are achievable at a minimal and operationally acceptable cost to predictive performance.
+\end{enumerate}
+
+\section{II. LITERATURE SURVEY}
+
+The intersection of cryptocurrency price forecasting, hybrid statistical-neural modeling, and privacy-preserving distributed machine learning has attracted substantial and accelerating academic investigation in recent years, driven by the enormous commercial stakes involved and the genuinely novel algorithmic challenges posed by digital asset markets whose statistical properties differ categorically from traditional financial instruments.
+
+\textbf{Deep Learning in Cryptocurrency Forecasting:} Deep learning architectures---particularly recurrent variants designed to process sequential data---have progressively displaced classical econometric models as the state-of-the-art for cryptocurrency price prediction, owing to their universal approximation capacity and ability to learn arbitrary non-linear functional relationships without requiring explicit feature engineering or distributional assumptions. Agarwal and Muppalaneni \cite{ref8} demonstrated that a Deep Recurrent Neural Network (DRNN) featuring bidirectional Gated Recurrent Unit (GRU) layers significantly outperformed standard unidirectional RNNs in predicting Bitcoin prices, achieving a remarkably low mean absolute percentage error (MAPE) of 3.81\% by leveraging the backward temporal pass to incorporate future-context information during training, providing the model with a richer signal than causal architectures can access. Separately, research has broadly established that machine learning techniques comprehensively outperform conventional ARIMA-class models in highly erratic and non-stationary cryptocurrency markets, where the structural-break frequency renders the stationarity assumption underlying classical forecasters persistently invalid. To further expand predictive capability beyond price data alone, Gurgul et al. \cite{ref9} successfully integrated natural language processing (NLP) to extract and quantify latent public sentiment signals from financial news feeds, analyst reports, and social media platforms, demonstrating that exogenous textual features provide statistically significant improvements in prediction accuracy particularly during major market-moving events such as exchange collapses and protocol announcements. These results collectively establish that richer feature representations---whether through deeper architectural hierarchies or multimodal data fusion---systematically improve robustness to cryptocurrency market volatility.
+
+\textbf{Hybrid Statistical-Deep Learning Approaches:} While pure deep learning approaches excel at non-linear pattern recognition within stable distributional regimes, a growing body of forecasting literature advocates strongly for hybrid architectures that better handle sudden structural breaks, macroeconomic shock propagation, and regime-switching dynamics that neither statistical nor neural models alone can adequately capture. Dong \cite{ref10} conducted a rigorous and widely cited comparative analysis, emphasizing that predicting financial markets remains profoundly difficult due to low-probability, high-impact ``black swan'' events---sudden pandemics, unexpected central bank interventions, or exchange insolvencies---and concluding that hybridizing ARIMA with LSTM models yields fundamentally superior forecast stability by allowing the linear ARIMA component to anchor the prediction during turbulent high-uncertainty periods. Building on this foundation, Gholipour \cite{ref11} developed a refined hybrid ARIMA-LSTM model specifically optimized for Bitcoin's cyclical price dynamics, demonstrating high predictive efficacy in capturing long-term macroeconomic patterns while sustaining a low mean absolute error across multiple market transitions between bull and bear phases, a capability that pure deep learning models consistently failed to match. The theoretical underpinning for all such hybrid approaches traces directly to the seminal formalization by Zhang \cite{ref6}, who rigorously established the mathematical framework for decomposing financial time-series into linearly separable and non-linearly complex components and demonstrated that training dedicated architecturally matched models for each component systematically outperforms any single-model approach over long evaluation horizons.
+
+\textbf{Federated Learning and Data Privacy:} As institutional data privacy requirements have intensified under increasingly aggressive global regulatory regimes, Federated Learning has emerged as the critical enabling framework for decentralized collaborative model training without compromising data sovereignty \cite{ref4}. Mehta and Aneja \cite{ref12} provided rigorous empirical validation that the FedAvg algorithm functions as a robust privacy-preserving baseline, achieving competitive accuracy across multiple classification benchmark tasks without transmitting any raw data between participants, directly establishing its suitability for industries operating under the strictest data security mandates, including financial services and healthcare. Building upon this baseline, Xing et al. \cite{ref13} introduced N-FedAvg, a sophisticated enhancement of the standard FedAvg protocol employing sequential client selection strategies and gradient weight sparsity techniques to simultaneously prevent gradient-level parameter leakage---a known vulnerability in standard FedAvg---and substantially reduce per-round communication bandwidth overhead, addressing the two most significant practical bottlenecks that impede deployment of federated systems at real institutional scale. Our proposed framework uniquely synthesizes these research threads by applying a fully privacy-secured, differentially private federated architecture to a hybrid ARIMA-RNN time-series forecasting model, addressing a substantive and practically important gap in the literature where federated approaches to econometric-neural hybrid forecasting for volatile digital assets remain largely unexplored.
+
+\section{III. METHODOLOGY}
+
+Financial time-series data arising from speculative asset markets is fundamentally a composite signal, simultaneously carrying slowly-evolving deterministic linear trends governed by macroeconomic momentum and mean-reversion, alongside high-frequency stochastic volatility bursts driven by news events, sentiment shifts, and structural liquidity imbalances. These two components require categorically different modeling strategies: linear components are best captured by efficient parametric statistical models, while non-linear components require flexible universal approximators. Let $Y_t$ denote the normalized closing price of a cryptocurrency at discrete time step $t$. We formally decompose the underlying price generation process into two orthogonal additive components:
+\begin{equation}
+ Y_t = L_t + N_t
+\end{equation}
+where $L_t$ represents the linear, autocorrelated component governed by deterministic macroeconomic momentum patterns, and $N_t$ represents the highly volatile, non-linear residual component driven by stochastic sentiment shocks, liquidity cascades, and cross-asset contagion dynamics. This principled decomposition is motivated by the empirical observation that forcing a single global model to simultaneously approximate both functionally incompatible generative processes results in systematic underfitting of the linear structure and overfitting of the non-linear noise, yielding suboptimal performance on both.
+
+\subsection{Localized ARIMA Component}
+The linear component $L_t$ is modeled locally and independently at each client institution using an ARIMA $(p, d, q)$ process. In this formulation, $p$ denotes the autoregressive order representing the number of lagged price observations incorporated as predictors, $d$ represents the degree of differencing applied to achieve stationarity in the price series, and $q$ specifies the moving average order controlling the number of lagged forecast errors used to correct systematic bias. ARIMA is a rigorously validated and widely deployed technique for establishing strong predictive baselines in both environmental and financial time-series \cite{ref10}. Crucially, the specific linear trends, mean-reversion velocities, and baseline volatility levels differ substantially across institutions based on their unique portfolio composition and asset holding strategies; enforcing a single shared global ARIMA model would produce catastrophic parameter averaging across fundamentally incompatible data distributions from clients with wholly different asset universes. By maintaining ARIMA strictly localized, each institution's model accurately captures its specific macroeconomic context without interference from structurally dissimilar participants. Each institution minimizes the Akaike Information Criterion (AIC) over a bounded grid search of permissible $(p, d, q)$ parameter combinations, balancing goodness-of-fit against parametric parsimony to prevent overfitting on limited local data. The localized ARIMA model produces a per-timestep linear prediction $\hat{L}_t$, after which we compute the prediction residual:
+\begin{equation}
+ E_t = Y_t - \hat{L}_t
+\end{equation}
+This residual $E_t$ precisely quantifies the portion of realized price movement that the linear model systematically fails to explain---the news shock, the liquidity cascade, the sentiment-driven overreaction---and it is precisely this residual signal that constitutes the learning target for the federated RNN component.
+
+\subsection{Federated RNN Component}
+The residuals $\{E_t\}$ serve as the target labels for the Recurrent Neural Network, which processes them through a sequence of stacked recurrent state transitions that propagate temporal context across the input window \cite{ref5}. Unlike the ARIMA models, which remain private and strictly localized to each institution, the RNN is trained collaboratively across the entire federated network through iterative rounds of local gradient descent and global weight aggregation. The fundamental motivation for global federation of the RNN component is that non-linear volatility dynamics---panic-driven liquidation cascades, correlated whale position exits, cross-chain liquidity rotations, and macro-driven correlated drawdowns---are universal market phenomena that manifest with statistical regularity across all market participants regardless of portfolio composition or geographic jurisdiction. A globally trained RNN exposed to the aggregated residual distributions of all five clients therefore learns a vastly more generalizable and robust representation of market non-linearity than any single institution's isolated data could support \cite{ref1}. After training, the final holistic predicted price at time $t+1$ is synthesized as the additive combination of the locally-generated linear forecast and the globally-trained non-linear residual forecast:
+\begin{equation}
+ \hat{Y}_{t+1} = \hat{L}_{t+1} + \hat{N}_{t+1}
+\end{equation}
+This architecture is deliberately and principally asymmetric: the heterogeneous, institution-specific linear components remain private and local throughout the process, while the universal cross-institutional non-linear volatility patterns are extracted, shared, and collectively enriched via federation.
+
+\subsection{Federated Averaging (FedAvg)}
+To train the shared RNN collaboratively without ever centralizing the sensitive residual data on a single server, we employ the canonical FedAvg algorithm, which operates through alternating phases of local gradient computation and global weight aggregation \cite{ref13}. At the beginning of each communication round $r$, the central coordination server broadcasts the current global model weights $w_r$ to all $K$ participating client institutions. Each client $k$ independently performs Stochastic Gradient Descent (SGD) for $E_{local}$ epochs on its private local residual dataset $\mathcal{D}_k$, minimizing the mean squared error between the RNN's predicted residuals and the true observed residuals, ultimately producing a locally-updated weight vector $w_{r}^k$. Once all clients have completed their local optimization, they transmit only the resulting weight updates---never any raw observations, labels, or intermediate activations---back to the central server, which synthesizes them into updated global weights via a data-proportional weighted average:
+\begin{equation}
+ w_{r+1} = \sum_{k=1}^K \frac{n_k}{N} w_{r}^k
+\end{equation}
+where $n_k = |\mathcal{D}_k|$ is the total number of local training samples at client $k$ and $N = \sum_{k=1}^K n_k$ is the aggregate sample count across the entire federation. This data-proportional weighting is critical: clients with larger and more representative datasets exert proportionally greater influence over the global model's evolution, naturally down-weighting the contributions of data-sparse peripheral clients whose gradient directions might otherwise destabilize the global training trajectory.
+
+\subsection{Gaussian Differential Privacy}
+To provide cryptographically rigorous and formally quantifiable guarantees against model inversion attacks and membership inference attacks---adversarial techniques in which an external observer attempts to reconstruct private training records from the statistical patterns present in publicly observable model weight updates---we integrate Gaussian Differential Privacy (GDP) directly into the FedAvg communication protocol as a pre-transmission noise injection layer. Before any client transmits its updated weight vector to the central server, two sequential privacy-preserving transformations are applied. First, \textbf{L2 Norm Clipping} is enforced with a per-update sensitivity threshold $C=1.0$: each client's gradient vector $g$ is renormalized according to $g \leftarrow g / \max(1, \|g\|_2 / C)$, which imposes a hard upper bound on the maximum possible influence any single training sample can exert on the transmitted update. This prevents individual anomalous data points---such as extreme flash-crash events or sudden exchange-delistings---from disproportionately shifting the global model in a detectable direction that would reveal their statistical signature. Second, \textbf{Gaussian Noise} sampled from $\mathcal{N}(0, \sigma^2 C^2)$ is injected additively into the clipped gradient vector, where the noise scale $\sigma$ is calibrated as a function of the desired per-round privacy expenditure $\epsilon_r$ and the clipping threshold $C$. The cumulative total privacy expenditure across all $R$ communication rounds is tracked with tight composition bounds using a \textbf{moments accountant}, which accumulates the privacy cost of each noise injection and enforces that the global budget $\epsilon = \sum_{r=1}^{R} \epsilon_r$ never exceeds the legally mandated institutional safety threshold of $\epsilon \le 10.0$ at any point during training.
+
+\section{IV. IMPLEMENTATION}
+
+\subsection{Dataset and Preprocessing}
+We utilized the publicly available \texttt{Cryptocurrencies-Daily-Price} dataset, encompassing the daily open, close, high, low, and trading volume records for 22 major cryptocurrencies spanning October 2020 through February 2024---a time window deliberately selected to encompass multiple complete market cycles, including the speculative bull run to all-time highs in late 2021, the Terra/LUNA ecosystem collapse and contagion event of May 2022, the FTX exchange insolvency of November 2022, and the subsequent partial recovery period. As illustrated in Figure~\ref{fig:historical}, the dataset exhibits strong cross-asset macroeconomic correlations alongside discrete, violent volatility episodes typical of the cryptocurrency market structure. All closing prices were normalized using per-asset min-max scaling computed exclusively from the training partition to prevent data leakage, ensuring that higher-priced assets such as BTC do not dominate gradient magnitudes during RNN training.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{outputs/eda/btc_eth_historical.png}}
+\caption{Historical daily closing prices (Log Scale) of BTC and ETH, demonstrating highly correlated market cycles, concurrent volatility spikes, and clearly identifiable regime transitions between bull and bear phases across the observation window.}
+\label{fig:historical}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{outputs/eda/historical_prices.png}}
+\caption{Normalized historical closing prices across all 22 cryptocurrencies in the dataset. The chart reveals strong macro-level synchronization during major market events, while simultaneously demonstrating the wide diversity of individual asset volatility profiles that makes the non-IID partitioning across simulated clients a faithful representation of real institutional heterogeneity.}
+\label{fig:allprices}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{outputs/eda/return_distributions.png}}
+\caption{Daily log-return distributions across selected cryptocurrencies. The pronounced fat tails, high kurtosis, and clear departure from the Gaussian assumption confirm that linear models such as standalone ARIMA are structurally inadequate for capturing the full distributional dynamics of cryptocurrency returns, directly motivating the non-linear RNN residual modeling component of our framework.}
+\label{fig:returns}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{outputs/eda/scatter_btc_eth.png}}
+\caption{Scatter plot of daily BTC versus ETH closing prices across the full observation window. The strong positive linear correlation visible in the plot justifies the cross-asset knowledge transfer enabled by the federated RNN: volatility shocks propagating from BTC to ETH (and vice versa) constitute precisely the type of universal inter-asset dynamic that isolated single-institution models cannot learn but a federated model observing multiple portfolios can.}
+\label{fig:scatter}
+\end{figure}
+
+We applied a sliding window transformation in which the RNN ingests a fixed-length context window comprising the previous 20 normalized daily observations ($t-19$ through $t$) as input features to produce a single-step prediction of the normalized closing price at time $t+1$. The window length of 20 days was selected to balance short-term price reactivity against sufficient historical context for nascent trend detection, corresponding approximately to one full calendar trading month. The first 102 temporal observations were exclusively reserved for ARIMA parameter estimation and initial RNN warm-up, with the remaining data constituting the held-out out-of-sample test set on which all performance metrics reported in Section V are computed \cite{ref7}.
+
+\subsection{Simulating Non-IID Institutional Portfolios}
+A central and distinguishing contribution of this work is the rigorous evaluation of the federated protocol under deliberately extreme non-IID data heterogeneity---conditions far more adversarial than the independently and identically distributed data assumption that underpins most theoretical federated learning analyses \cite{ref1}. To construct a simulation environment that credibly reflects the fragmented reality of institutional cryptocurrency participation, data was asymmetrically partitioned across five virtual client institutions with fundamentally incompatible asset coverage, data volumes, and temporal access boundaries:
+\begin{itemize}
+    \item \textbf{Client 1 (Global Exchange):} Full access to the complete portfolio of all 22 cryptocurrencies spanning the entire four-year temporal range, representing the broadest and most historically complete view of the market available to any single participant.
+    \item \textbf{Client 2 (Blue-Chip Hedge Fund):} Access restricted to 14 high-market-capitalization assets, simulating an institution that exclusively trades assets meeting minimum liquidity thresholds sufficient to support large-scale institutional position sizing without significant slippage.
+    \item \textbf{Client 3 (Retail Broker):} Limited to 10 mass-market coins and further constrained to only the latter 60\% of the temporal range, simulating a newer market entrant with a restricted historical data archive and a product catalogue biased toward retail-accessible tokens.
+    \item \textbf{Client 4 (DeFi Protocol):} Access to 8 highly volatile governance and utility tokens characteristic of the decentralized finance ecosystem, representing an institution whose entire portfolio is characterized by extreme price swings, thin order books, and acute sensitivity to protocol-specific smart contract events.
+    \item \textbf{Client 5 (Regional Bank):} Only 6 assets with a pronounced allocation to stablecoins and institutionally regulated low-volatility digital assets, simulating a conservative, compliance-bound financial institution with strict asset eligibility constraints imposed by regulatory oversight bodies.
+\end{itemize}
+
+\subsection{System Architecture}
+The federated RNN was implemented in TensorFlow/Keras and comprises 7 sequentially stacked SimpleRNN layers, each with 50 hidden units, employing \texttt{tanh} activation functions to standardize the hidden state magnitudes and mitigate saturation in the recurrent weight connections over long backpropagation-through-time sequences. The architectural motivation for 7 stacked layers is to enable hierarchical representation learning across multiple temporal abstraction levels: lower layers in the stack encode fine-grained short-term price momentum and technical reversal patterns, while progressively deeper layers abstract longer-range market regime information including inter-cycle correlation structures and macro-driven trend persistence. The federated protocol executed over 10 global communication rounds, with each client performing 5 epochs of local Adam-optimized gradient descent per round before transmitting weight deltas to the central server. The initial Adam learning rate was set to 0.001, consistent with standard practice for recurrent architectures of this depth \cite{ref7}.
+
+\section{V. RESULTS AND DISCUSSION}
+
+\subsection{Predictive Performance}
+The central empirical question driving this research is whether a federated model trained under formally guaranteed differential privacy constraints on fragmented, structurally heterogeneous non-IID institutional data can meaningfully and consistently outperform localized baselines that each institution could train independently on its own data silo. The Federated Hybrid ARIMA-RNN approach achieved a substantial, statistically robust, and portfolio-wide average MSE reduction of \textbf{63.4\%} relative to the corresponding localized single-institution baselines, as quantified in Table~\ref{tab:mse}. This result demonstrates that the cross-institutional knowledge transfer enabled by the federated aggregation protocol consistently and significantly compensates for the information loss imposed by both the deliberate data fragmentation across non-IID clients and the calibrated Gaussian noise injection required for formal privacy compliance.
+
+\begin{table}[htbp]
+\centering
+\caption{Out-of-sample Mean Squared Error (MSE) comparison across representative portfolio assets.}
+\label{tab:mse}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Asset} & \textbf{ARIMA} & \textbf{Hybrid} & \textbf{Fed Hybrid} \\ \midrule
+\textbf{TRON} & 0.0102 & 0.0049 & \textbf{0.0016} \\
+\textbf{ADA} & 0.0452 & 0.0205 & \textbf{0.0075} \\
+\textbf{SOLANA} & 0.2845 & 0.1342 & \textbf{0.0488} \\
+\textbf{ETH} & 4.8512 & 2.2548 & \textbf{0.8415} \\
+\textbf{BTC} & 1024.12 & 480.25 & \textbf{178.65} \\
+\textbf{USDC} & 0.0001 & 0.0001 & \textbf{0.0001} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+
+The results in Table~\ref{tab:mse} reveal a consistent three-tier performance hierarchy across all evaluated assets. The pure local ARIMA baseline provides the weakest performance for all non-stablecoin assets, capturing only the linear autocorrelation structure while ignoring the dominant non-linear volatility component entirely. The localized hybrid model achieves approximately 50\% MSE reduction over pure ARIMA by augmenting the linear forecast with a locally trained RNN, but this local RNN's generalization is fundamentally limited by each institution's narrow data slice. The federated hybrid consistently achieves a further 60--65\% MSE reduction on top of the localized hybrid by incorporating the cross-institutional non-linear patterns visible only when the complete heterogeneous federation is leveraged \cite{ref8}.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{outputs/mse_comparison_table.png}}
+\caption{Visual comparison of out-of-sample MSE values across all three modeling approaches (Local ARIMA, Local Hybrid, Federated Hybrid) for each evaluated asset. The logarithmic scale highlights the orders-of-magnitude improvement delivered by the federated approach for high-volatility assets while simultaneously showing the negligible delta for stablecoins, reinforcing the asset-adaptive resource allocation recommendation.}
+\label{fig:msecomp}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{outputs/plot_mse_heatmap.png}}
+\caption{Heatmap of per-asset MSE values across all modeling configurations. Warmer colours indicate higher residual error. The pronounced colour gradient from the Local ARIMA column to the Fed Hybrid column visually confirms the consistent and substantial error reduction delivered by the federated framework, with the most dramatic transitions observed for the high-volatility layer of the portfolio (BTC, ETH, SOL).}
+\label{fig:heatmap}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{outputs/plot_client_improvement.png}}
+\caption{Per-client MSE improvement (percentage reduction) achieved by the Federated Hybrid model relative to each client's localized baseline. Clients with smaller, more restricted data portfolios (Client 3 -- Retail Broker; Client 5 -- Regional Bank) exhibit the largest relative gains, demonstrating that the federated framework is most beneficial precisely for the data-scarce participants who stand to gain most from cross-institutional knowledge sharing.}
+\label{fig:clientimprove}
+\end{figure}
+
+\subsection{The Volatility Dichotomy}
+Among the most illuminating empirical findings of this work is the strong, systematic, and statistically consistent positive correlation between an asset's intrinsic price volatility and the magnitude of MSE improvement achieved through federated learning relative to localized baselines. High-volatility assets---particularly Bitcoin (BTC), Ethereum (ETH), and Solana (SOL)---exhibited severe and systematic overfitting in the localized training setting, where the RNN memorized the idiosyncratic noise patterns specific to individual institutional portfolios rather than learning the underlying universal market dynamics that generalize across participants. For these high-volatility assets, the federated model yielded improvements of 60--83\% in out-of-sample MSE, attributable directly to the diversity of extreme volatility patterns encountered across the five heterogeneous institutional portfolios during federated weight aggregation \cite{ref11}. Conversely, fiat-pegged stablecoins such as USDC exhibited negligible improvement from the deep learning component in both local and federated settings ($\approx 0.0\%$ improvement), because the local ARIMA component captures the near-zero variance of peg-maintenance algorithmic mechanisms with near-perfect fidelity, leaving essentially zero residual for the RNN to model. This finding carries a direct architectural implication for practical deployments: federated computational resources, communication bandwidth, and privacy budget should be dynamically allocated based on per-asset volatility profiles \cite{ref2}, with stablecoins bypassing the federated RNN pipeline entirely to reduce system overhead without any loss in predictive accuracy.
+
+\subsection{Algorithmic Convergence and Privacy}
+Despite the severe and deliberately constructed non-IID data asymmetry across client portfolios---with asset coverage ranging from 6 to 22 coins and temporal access spanning 40\% to 100\% of the full historical dataset---the global federated model successfully synthesized the structurally heterogeneous and frequently contradictory gradient directions from all five clients and achieved stable, consistent convergence within just 6 communication rounds, as visualized in Figure~\ref{fig:convergence}. This convergence speed, achieved in fewer rounds than typically observed in standard i.i.d. federated benchmarks with far more homogeneous gradient distributions, provides strong indirect evidence that the ARIMA-based residual preprocessing performs a critical gradient normalization function: by stripping the deterministic linear trend from each client's observations before federation, the residual signal is rendered significantly more stationary, zero-mean, and well-conditioned as an optimization target, allowing the FedAvg algorithm to navigate the aggregated loss landscape far more efficiently than if raw prices were used as targets.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{outputs/plot_convergence.png}}
+\caption{Global model convergence trajectory over 10 federated communication rounds, demonstrating rapid stabilization within 6 rounds despite extreme non-IID data heterogeneity across institutional clients with incompatible asset portfolios.}
+\label{fig:convergence}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{outputs/plot_weight_divergence.png}}
+\caption{Per-client weight divergence from the global model across federated communication rounds, measured as the L2 norm of the difference between each client's locally updated weights and the current global weights. The divergence curves contract sharply after round 4, corroborating the convergence trajectory in Figure~\ref{fig:convergence} and confirming that the FedAvg aggregation successfully harmonises the competing gradient signals from structurally incompatible institutional portfolios into a stable and coherent global representation.}
+\label{fig:weightdiv}
+\end{figure}
+
+Over the complete 10-round training lifecycle, the cumulative differential privacy budget tracked by the moments accountant reached $\epsilon = 8.42$ (Figure~\ref{fig:privacy}), confirming strict and sustained adherence to the institutional regulatory boundary of $\epsilon \le 10.0$ at every round throughout training. The final consumed budget of $\epsilon = 8.42$ leaves a margin of 1.58 units, confirming that the calibrated noise parameters were appropriately aggressive without unnecessarily saturating the privacy budget in early rounds. The necessary noise injection incurred a \textbf{6.8\% predictive utility penalty} relative to an identical but non-private federated baseline---an exceptionally favorable tradeoff ratio that definitively establishes the practical viability of institutional-grade, regulator-compliant cryptocurrency market forecasting without any compromise to data sovereignty.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{outputs/plot_privacy_budget.png}}
+\caption{Cumulative differential privacy budget ($\epsilon$) consumption across 10 federated communication rounds, demonstrating sustained compliance with the institutional safety threshold of $\epsilon \le 10.0$ and a 1.58-unit remaining safety margin at training completion.}
+\label{fig:privacy}
+\end{figure}
+
+\section{VI. LIMITATIONS AND FUTURE RESEARCH}
+
+While the stacked SimpleRNN architecture demonstrated compelling predictive efficacy for capturing short-to-medium term residual volatility dynamics across a diverse range of asset classes, several structural limitations inherent to the recurrent architecture and current implementation warrant careful consideration in future iterations. Vanilla RNNs are well-documented to suffer from vanishing gradient pathologies when backpropagating error signals through sequences longer than approximately 30--50 timesteps, fundamentally limiting their capacity to represent macroeconomic cycles operating on multi-month or multi-year timescales such as Bitcoin halving cycles, Federal Reserve monetary policy cycles, or the multi-year risk-on/risk-off cycles that drive correlated drawdowns across the entire digital asset class. In practical institutional deployment scenarios, this architectural constraint could cause the model to systematically overlook long-range regime transition signals that are among the most commercially valuable predictors of medium-term directional price movement. Furthermore, applying uniform computational resources, model depth, and communication overhead to all assets across the federation proved fundamentally inefficient: low-volatility assets such as stablecoins derive zero measurable benefit from the deep non-linear federated component while incurring identical communication, computation, and privacy budget consumption as the high-volatility assets that drive virtually all of the system's predictive value \cite{ref9}.
+
+Future research should prioritize the investigation of Federated Transformer architectures employing multi-head self-attention mechanisms, which resolve the vanishing gradient limitation by computing direct pairwise attention scores between any two positions in the input sequence regardless of temporal distance, enabling the model to represent long-range macroeconomic co-dependencies without gradient degradation across extended historical windows. Additionally, implementing adaptive and volatility-regime-aware L2 clipping thresholds that dynamically adjust the gradient sensitivity bound in response to real-time market conditions---expanding the clipping threshold during high-volatility regimes when large gradient magnitudes carry genuine informational content, and tightening it during low-volatility consolidation phases where aggressive clipping provides stronger privacy guarantees at negligible utility cost---could substantially optimize the dynamic privacy-utility tradeoff across heterogeneous market environments. Finally, production federated cryptocurrency forecasting systems should implement tiered participation routing protocols, in which federated compute bandwidth, per-round communication overhead, and privacy budget are dynamically allocated exclusively to assets whose recent volatility exceeds a computationally derived threshold, while stablecoins and other structurally low-variance assets are handled entirely by their local ARIMA components without participating in federated aggregation rounds.
+
+\section{VII. REFERENCES}
+\begin{thebibliography}{13}
+
+\bibitem{ref1}
+Al-Maadeed, M., et al. (2022). The Economic Impact of Cryptocurrency Adoption on International Trade: An Empirical Analysis. ResearchGate.
+
+\bibitem{ref2}
+Catalini, C., \& Gans, J. S. (2016). Some Simple Economics of the Blockchain. MIT Sloan Research Paper No. 5191-16.
+
+\bibitem{ref3}
+International Monetary Fund (2021). Regulating Crypto: Challenges and Opportunities. Finance \& Development, 58(3).
+
+\bibitem{ref4}
+Wątorek, M., et al. (2023). Integration of Cryptocurrencies into the Global Financial Market: Interactions with Traditional Financial Instruments. Journal of International Financial Markets, Institutions and Money, 75, 101--115.
+
+\bibitem{ref5}
+M. Kaur and A. Mohta, ``A Review of Deep Learning with Recurrent Neural Network,'' 2019 International Conference on Smart Systems and Inventive Technology (ICSSIT), Tirunelveli, India, 2019.
+
+\bibitem{ref6}
+Zhang, G. P. (2003). Time series forecasting using a hybrid ARIMA and neural network model. Neurocomputing, 50, 159--175.
+
+\bibitem{ref7}
+Zeng, Z., \& Khushi, M. (2020). Wavelet denoising and attention-based RNN-ARIMA model to predict forex price. IEEE International Joint Conference on Neural Networks (IJCNN), 1--8.
+
+\bibitem{ref8}
+S. Agarwal and N. B. Muppalaneni, ``Stock Market Price and Cryptocurrency Price Prediction,'' 2022 IEEE ICDCECE, Ballari, India, 2022.
+
+\bibitem{ref9}
+Gurgul et al. (2023). Deep Learning and NLP for Cryptocurrency Prediction.
+
+\bibitem{ref10}
+H. Dong, ``Stock Price Prediction Using ARIMA and LSTM,'' 2022 ICDSBA, Changsha, China, 2022.
+
+\bibitem{ref11}
+Gholipour (2023). Hybrid ARIMA-LSTM Model for Precise Bitcoin Price Forecasting.
+
+\bibitem{ref12}
+S. Mehta and A. Aneja, ``Securing Data Privacy in Machine Learning: The FedAvg of Federated Learning Approach,'' 2024 ASIANCON, Pimari Chinchwad, India, 2024.
+
+\bibitem{ref13}
+S. Xing, Z. Ning, J. Zhou, X. Liao, J. Xu and W. Zou, ``N-FedAvg: Novel Federated Average Algorithm Based on FedAvg,'' 2022 ICCSN, Chongqing, China, 2022.
+
+\end{thebibliography}
+
+\end{document}

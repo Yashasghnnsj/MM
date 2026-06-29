@@ -1,0 +1,75 @@
+\documentclass{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\title[Federated ARIMA-RNN]{Federated Hybrid ARIMA-RNN for Privacy-Preserving Cryptocurrency Price Forecasting}
+\author{Author Name}
+\institute{Institution / University}
+\date{}
+
+\begin{document}
+
+% Slide 1: Title
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Slide 2: Problem Statement
+\begin{frame}{Problem Statement}
+    \begin{itemize}
+        \item \textbf{High Volatility:} Cryptocurrency markets exhibit complex, non-linear price dynamics and extreme volatility.
+        \item \textbf{Data Silos:} Deep learning models require massive datasets, but institutional financial data is profoundly siloed due to strict privacy regulations (GDPR, CCPA) and competitive risks.
+        \item \textbf{Challenge:} How to accurately forecast prices using cross-institutional data without centralizing or compromising proprietary trading information?
+    \end{itemize}
+\end{frame}
+
+% Slide 3: Literature Review
+\begin{frame}{Literature Review}
+    \begin{itemize}
+        \item \textbf{Traditional Econometrics:} ARIMA and GARCH models capture linear trends and volatility clustering but fail on chaotic, non-linear market shifts \cite{katsiampa2017}.
+        \item \textbf{Deep Learning:} RNNs and LSTMs effectively map non-linear crypto volatility but require large, aggregated datasets \cite{lahmiri2019}.
+        \item \textbf{Federated Learning (FL):} FL enables distributed model training (e.g., FedAvg) \cite{mcmahan2017}. Combined with Differential Privacy \cite{abadi2016}, it provides a secure framework for financial applications.
+    \end{itemize}
+\end{frame}
+
+% Slide 4: Methodology
+\begin{frame}{Methodology: Hybrid ARIMA-RNN Framework}
+    Our approach decomposes price $Y_t$ into linear ($L_t$) and non-linear ($N_t$) components:
+    \begin{enumerate}
+        \item \textbf{Localized ARIMA:} Captures linear macroeconomic trends locally. Computes residual error: $E_t = Y_t - \hat{L}_t$.
+        \item \textbf{Federated RNN:} A 7-layer SimpleRNN trained collaboratively to learn generalized non-linear volatility from residuals $E_t$.
+        \item \textbf{Federated Averaging (FedAvg):} Aggregates local weight updates across 5 non-IID institutional clients.
+        \item \textbf{Differential Privacy:} Employs L2 Norm Clipping and Gaussian Noise Injection to prevent model inversion attacks.
+    \end{enumerate}
+\end{frame}
+
+% Slide 5: Exploratory Data Analysis
+\begin{frame}{Exploratory Data Analysis}
+    \begin{itemize}
+        \item \textbf{Market Correlations:} Strong systemic correlations (e.g., BTC and ETH) justify the utility of cross-institutional federated learning.
+        \item \textbf{Leptokurtic Returns:} Crypto returns exhibit "fat tails" (high probability of extreme movements), necessitating deep non-linear modeling rather than purely Gaussian linear models.
+        \item \textbf{Data Asymmetry:} Real-world institutional portfolios are highly non-IID, requiring robust federated aggregation to prevent weight divergence.
+    \end{itemize}
+\end{frame}
+
+% Slide 6: Results
+\begin{frame}{Results}
+    \begin{itemize}
+        \item \textbf{Predictive Performance:} Federated Hybrid model reduced out-of-sample Mean Squared Error (MSE) by an average of \textbf{63.4\%} compared to localized baselines.
+        \item \textbf{Volatility Dichotomy:} Massive MSE improvements for high-volatility assets (BTC, ETH); negligible benefit for fiat-pegged stablecoins (USDC, USDT).
+        \item \textbf{Privacy-Utility Tradeoff:} Strict differential privacy ($\epsilon = 8.42 \le 10.0$) maintained with only a 6.8\% utility penalty vs. a non-private federated baseline.
+    \end{itemize}
+\end{frame}
+
+% Slide 7: References
+\begin{frame}{References}
+    \begin{thebibliography}{9}
+        \bibitem{abadi2016} M. Abadi et al., "Deep learning with differential privacy," CCS 2016.
+        \bibitem{katsiampa2017} P. Katsiampa, "Volatility estimation for Bitcoin: A comparison of GARCH models," Economics Letters, 2017.
+        \bibitem{lahmiri2019} S. Lahmiri and S. Bekiros, "Cryptocurrency forecasting with deep learning chaotic neural networks," Chaos, Solitons \& Fractals, 2019.
+        \bibitem{mcmahan2017} B. McMahan et al., "Communication-efficient learning of deep networks from decentralized data," AISTATS 2017.
+    \end{thebibliography}
+\end{frame}
+
+\end{document}

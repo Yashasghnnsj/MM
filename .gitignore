@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+crypto_prices_cache.csv
+outputs/
+changes/
+*.txt
+*.zip
